@@ -1,0 +1,18 @@
+# Node / TypeScript
+node_modules/
+dist/
+*.tsbuildinfo
+# Generated from schema/music.schema.json by `npm run gen`
+src/schema.generated.ts
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Editor / OS
+.DS_Store
+*.swp
+.idea/
+.vscode/

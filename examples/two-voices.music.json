@@ -1,0 +1,62 @@
+{
+  "format": "music.json",
+  "version": "0.1.0",
+  "divisions": 480,
+  "metadata": { "title": "Two voices & a tie", "tags": ["demo", "multi-voice", "tie"] },
+  "measures": [
+    { "time": { "beats": 3, "beatType": 4 }, "key": { "fifths": 0, "mode": "major" }, "tempo": { "bpm": 90, "beatUnit": "quarter" } },
+    {}
+  ],
+  "parts": [
+    {
+      "id": "piano",
+      "name": "Piano",
+      "staves": [
+        {
+          "id": "treble",
+          "clef": "treble",
+          "measures": [
+            {
+              "voices": [
+                {
+                  "id": "v1",
+                  "events": [
+                    { "pitches": ["E5"], "duration": 480, "type": "quarter" },
+                    { "pitches": ["D5"], "duration": 480, "type": "quarter" },
+                    { "pitches": ["C5"], "duration": 480, "type": "quarter", "tie": "start" }
+                  ]
+                },
+                {
+                  "id": "v2",
+                  "events": [
+                    { "pitches": [], "duration": 480, "type": "quarter" },
+                    { "pitches": ["G4"], "duration": 480, "type": "quarter" },
+                    { "pitches": ["G4"], "duration": 480, "type": "quarter" }
+                  ]
+                }
+              ]
+            },
+            {
+              "voices": [
+                {
+                  "id": "v1",
+                  "events": [
+                    { "pitches": ["C5"], "duration": 960, "type": "half", "tie": "stop" },
+                    { "pitches": [], "duration": 480, "type": "quarter" }
+                  ]
+                },
+                {
+                  "id": "v2",
+                  "events": [
+                    { "pitches": ["C4"], "duration": 960, "type": "half" },
+                    { "pitches": [], "duration": 480, "type": "quarter" }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

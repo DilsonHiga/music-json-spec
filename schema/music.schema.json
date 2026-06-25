@@ -1,0 +1,191 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://music-json.spec/schema/0.1.0/music.schema.json",
+  "title": ".music.json score",
+  "type": "object",
+  "required": ["format", "version", "measures", "parts"],
+  "additionalProperties": false,
+  "properties": {
+    "format": { "const": "music.json" },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+" },
+    "divisions": { "type": "integer", "minimum": 1, "default": 480 },
+    "metadata": { "$ref": "#/$defs/metadata" },
+    "measures": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/globalMeasure" }
+    },
+    "parts": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/part" }
+    }
+  },
+  "$defs": {
+    "metadata": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "composer": { "type": "string" },
+        "lyricist": { "type": "string" },
+        "arranger": { "type": "string" },
+        "copyright": { "type": "string" },
+        "tags": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "globalMeasure": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "time": {
+          "type": "object",
+          "required": ["beats", "beatType"],
+          "additionalProperties": false,
+          "properties": {
+            "beats": { "type": "integer", "minimum": 1 },
+            "beatType": { "type": "integer", "enum": [1, 2, 4, 8, 16, 32] }
+          }
+        },
+        "key": {
+          "type": "object",
+          "required": ["fifths"],
+          "additionalProperties": false,
+          "properties": {
+            "fifths": { "type": "integer", "minimum": -7, "maximum": 7 },
+            "mode": { "type": "string", "default": "major" }
+          }
+        },
+        "tempo": {
+          "type": "object",
+          "required": ["bpm"],
+          "additionalProperties": false,
+          "properties": {
+            "bpm": { "type": "number", "exclusiveMinimum": 0 },
+            "beatUnit": { "$ref": "#/$defs/noteType", "default": "quarter" }
+          }
+        },
+        "chords": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/chordSymbol" }
+        }
+      }
+    },
+    "chordSymbol": {
+      "type": "object",
+      "required": ["position", "root", "quality"],
+      "additionalProperties": false,
+      "properties": {
+        "position": { "type": "integer", "minimum": 0 },
+        "root": { "type": "string", "pattern": "^[A-G](##|x|bb|#|b|n)?$" },
+        "quality": { "type": "string" },
+        "bass": {
+          "anyOf": [
+            { "type": "string", "pattern": "^[A-G](##|x|bb|#|b|n)?$" },
+            { "type": "null" }
+          ]
+        },
+        "text": { "type": "string" }
+      }
+    },
+    "part": {
+      "type": "object",
+      "required": ["id", "staves"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "shortName": { "type": "string" },
+        "staves": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/staff" }
+        }
+      }
+    },
+    "staff": {
+      "type": "object",
+      "required": ["id", "measures"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "clef": { "$ref": "#/$defs/clef" },
+        "measures": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/staffMeasure" }
+        }
+      }
+    },
+    "staffMeasure": {
+      "type": "object",
+      "required": ["voices"],
+      "additionalProperties": false,
+      "properties": {
+        "clef": { "$ref": "#/$defs/clef" },
+        "voices": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/voice" }
+        }
+      }
+    },
+    "voice": {
+      "type": "object",
+      "required": ["id", "events"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "events": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/event" }
+        }
+      }
+    },
+    "event": {
+      "type": "object",
+      "required": ["pitches", "duration"],
+      "additionalProperties": false,
+      "properties": {
+        "pitches": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^[A-G](##|x|bb|#|b|n)?-?\\d+$" }
+        },
+        "duration": { "type": "integer", "minimum": 1 },
+        "type": { "$ref": "#/$defs/noteType" },
+        "dots": { "type": "integer", "minimum": 0, "default": 0 },
+        "tie": {
+          "anyOf": [
+            { "type": "string", "enum": ["start", "stop", "continue"] },
+            { "type": "null" }
+          ]
+        },
+        "lyrics": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/lyric" }
+        }
+      }
+    },
+    "lyric": {
+      "type": "object",
+      "required": ["text"],
+      "additionalProperties": false,
+      "properties": {
+        "verse": { "type": "integer", "minimum": 1, "default": 1 },
+        "text": { "type": "string" },
+        "syllabic": {
+          "type": "string",
+          "enum": ["single", "begin", "middle", "end"],
+          "default": "single"
+        }
+      }
+    },
+    "noteType": {
+      "type": "string",
+      "enum": ["whole", "half", "quarter", "eighth", "16th", "32nd", "64th"]
+    },
+    "clef": {
+      "type": "string",
+      "enum": ["treble", "bass", "alto", "tenor", "percussion"]
+    }
+  }
+}
