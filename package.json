@@ -8,6 +8,10 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./convert": {
+      "types": "./dist/convert/index.d.ts",
+      "default": "./dist/convert/index.js"
+    },
     "./schema": "./schema/music.schema.json"
   },
   "files": [
@@ -21,12 +25,15 @@
     "gen": "node scripts/gen-schema.mjs",
     "build": "npm run gen && tsc",
     "check": "npm run build && node scripts/check.mjs",
+    "convert": "npm run build && node scripts/convert.mjs",
     "test": "npm run check"
   },
-  "keywords": ["music", "notation", "music.json", "midi", "json-schema"],
+  "keywords": ["music", "notation", "music.json", "midi", "json-schema", "musicxml"],
   "license": "MIT",
   "dependencies": {
-    "ajv": "^8.17.1"
+    "ajv": "^8.17.1",
+    "fast-xml-parser": "^4.5.0",
+    "fflate": "^0.8.2"
   },
   "devDependencies": {
     "typescript": "^5.6.0"

@@ -20,6 +20,7 @@ the two sibling projects:
 | [`examples/two-voices.music.json`](./examples/two-voices.music.json) | Two voices in one staff, a rest, and a tie across a barline. |
 | [`types/music.d.ts`](./types/music.d.ts) | Hand-written TypeScript definitions (root type: `Score`). |
 | [`src/`](./src) | Reference TypeScript library: runtime parser/validator + pitch/chord helpers. |
+| [`src/convert/`](./src/convert) | MusicXML (`.mxl`/`.xml`) → `.music.json` converter (repeats unfolded). |
 | [`validate.py`](./validate.py) | Tiny standalone Python validator (JSON Schema + cross-field checks). |
 
 ## Quick look
@@ -86,6 +87,29 @@ chordText({ position: 0, root: "C", quality: "min" });  // "Cm"
 The structured `root + quality + bass` chord model stays symbolic in the file;
 `realizeChord()` turns it into concrete pitches so the trainer can play it
 without you storing the tones.
+
+## Convert from MusicXML
+
+Convert a MusicXML file (`.mxl` compressed or `.xml`) into `.music.json`.
+Repeats are **unfolded** into the full linear performance, and the result is
+schema-validated before writing.
+
+```bash
+npm run convert -- path/to/score.mxl                 # → path/to/score.music.json
+npm run convert -- score.xml -o out.music.json
+```
+
+Maps directly: parts/staves/voices, pitches (with enharmonic spelling),
+durations, note types, dots, ties, chords, key/time/tempo. Programmatic use:
+
+```ts
+import { convert } from "music-json/convert";
+const { score, warnings } = convert(buffer); // Uint8Array (.mxl/.xml) or a MusicXML string
+```
+
+Out of scope (dropped): beams, stems, tuplet brackets, page layout, and
+navigation beyond plain forward/backward repeats (voltas / D.C. / D.S. are
+flagged in `warnings`, not unfolded).
 
 ## Validate (standalone, no Node)
 
