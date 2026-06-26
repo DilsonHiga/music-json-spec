@@ -20,7 +20,7 @@ if (args.length === 0 || args.includes("-h") || args.includes("--help")) {
 
 const oIdx = args.indexOf("-o");
 const outArg = oIdx >= 0 ? args[oIdx + 1] : undefined;
-const input = args.find((a, i) => a !== "-o" && i !== oIdx + 1 && !a.startsWith("-"));
+const input = args.find((a, i) => !a.startsWith("-") && !(oIdx >= 0 && i === oIdx + 1));
 if (!input) {
   console.error("No input file given.");
   process.exit(2);
