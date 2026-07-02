@@ -14,6 +14,9 @@ import {
   midiToPitch,
   realizeChord,
   chordText,
+  canonicalQuality,
+  QUALITY_INTERVALS,
+  schema,
 } from "../dist/index.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -59,6 +62,26 @@ assert.deepEqual(
 assert.equal(chordText({ position: 0, root: "C", quality: "min" }), "Cm");
 assert.equal(chordText({ position: 0, root: "G", quality: "7", text: "G7" }), "G7");
 console.log("✓ chord helpers");
+
+// 5. Chord qualities: the canonical set is closed and consistent across the
+//    schema enum, QUALITY_INTERVALS, and the alias map (SPEC §3.4).
+const schemaQualities = schema.$defs.chordSymbol.properties.quality.enum;
+assert.deepEqual(
+  [...schemaQualities].sort(),
+  Object.keys(QUALITY_INTERVALS).sort(),
+  "schema quality enum must match QUALITY_INTERVALS",
+);
+for (const [alias, canonical] of [
+  ["major", "maj"],
+  ["minor", "min"],
+  ["m", "min"],
+  ["m7", "min7"],
+]) {
+  assert.equal(canonicalQuality(alias), canonical, `alias ${alias} → ${canonical}`);
+}
+assert.equal(canonicalQuality("maj7"), "maj7");
+assert.equal(canonicalQuality("nonsense"), null);
+console.log("✓ chord quality set consistent");
 
 if (failures) {
   console.error(`\n${failures} example(s) failed validation`);

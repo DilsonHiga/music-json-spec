@@ -23,6 +23,7 @@ export {
   chordPitchClasses,
   chordText,
   getChordIntervals,
+  canonicalQuality,
   QUALITY_INTERVALS,
 } from "./chord.js";
 

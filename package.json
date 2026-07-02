@@ -12,16 +12,19 @@
       "types": "./dist/convert/index.d.ts",
       "default": "./dist/convert/index.js"
     },
-    "./schema": "./schema/music.schema.json"
+    "./schema": "./schema/music.schema.json",
+    "./examples/*": "./examples/*"
   },
   "files": [
     "dist",
     "src",
     "schema",
     "types",
+    "examples",
     "SPEC.md"
   ],
   "scripts": {
+    "prepare": "node scripts/prepare.mjs",
     "gen": "node scripts/gen-schema.mjs",
     "build": "npm run gen && tsc",
     "check": "npm run build && node scripts/check.mjs",

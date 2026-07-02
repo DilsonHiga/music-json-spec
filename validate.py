@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
 """Reference validator for .music.json files (spec v0.1).
 
-Checks structural shape against schema/music.schema.json (if the optional
-`jsonschema` package is installed) plus the cross-field rules that JSON Schema
-cannot express:
+Checks structural shape against schema/music.schema.json (requires the
+`jsonschema` package) plus the cross-field rules that JSON Schema cannot
+express:
 
   - every staff's `measures` array has the same length as the global `measures`
   - within each measure, every voice's total event duration matches the time
     signature (reported as a warning, not a hard error)
 
 Usage:
-    python validate.py FILE [FILE ...]
+    python validate.py [--skip-schema] FILE [FILE ...]
+
+`--skip-schema` runs only the cross-field checks; without it, a missing
+`jsonschema` package is a hard error rather than a silent skip.
 """
 from __future__ import annotations
 
@@ -23,10 +26,8 @@ SCHEMA_PATH = HERE / "schema" / "music.schema.json"
 
 
 def schema_validate(doc: dict) -> list[str]:
-    try:
-        import jsonschema
-    except ImportError:
-        return ["(skipped JSON Schema check: `pip install jsonschema` to enable)"]
+    import jsonschema
+
     schema = json.loads(SCHEMA_PATH.read_text())
     validator = jsonschema.Draft202012Validator(schema)
     errors = []
@@ -77,22 +78,18 @@ def cross_field_checks(doc: dict) -> tuple[list[str], list[str]]:
     return errors, warnings
 
 
-def validate_file(path: pathlib.Path) -> bool:
+def validate_file(path: pathlib.Path, skip_schema: bool = False) -> bool:
     try:
         doc = json.loads(path.read_text())
     except json.JSONDecodeError as exc:
         print(f"✗ {path}: invalid JSON: {exc}")
         return False
 
-    errors = schema_validate(doc)
-    skipped = [e for e in errors if e.startswith("(skipped")]
-    errors = [e for e in errors if not e.startswith("(skipped")]
+    errors = [] if skip_schema else schema_validate(doc)
 
     cf_errors, warnings = cross_field_checks(doc)
     errors += cf_errors
 
-    for note in skipped:
-        print(f"  · {note}")
     for w in warnings:
         print(f"  ! warning: {w}")
     for e in errors:
@@ -106,11 +103,23 @@ def validate_file(path: pathlib.Path) -> bool:
 
 
 def main(argv: list[str]) -> int:
-    if not argv:
+    skip_schema = "--skip-schema" in argv
+    files = [a for a in argv if a != "--skip-schema"]
+    if not files:
         print(__doc__)
         return 2
-    ok = all(validate_file(pathlib.Path(a)) for a in argv)
-    return 0 if ok else 1
+    if not skip_schema:
+        try:
+            import jsonschema  # noqa: F401
+        except ImportError:
+            print(
+                "✗ the `jsonschema` package is required for structural validation:\n"
+                "  pip install jsonschema\n"
+                "  (or pass --skip-schema to run only the cross-field checks)"
+            )
+            return 2
+    results = [validate_file(pathlib.Path(f), skip_schema=skip_schema) for f in files]
+    return 0 if all(results) else 1
 
 
 if __name__ == "__main__":

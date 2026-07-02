@@ -131,9 +131,17 @@ An array of chord symbols anchored within the measure.
 |------------|---------|-------------|
 | `position` | integer | Tick offset from the start of the measure (0 = downbeat). |
 | `root`     | string  | Root pitch class, e.g. `"C"`, `"F#"`, `"Bb"`. |
-| `quality`  | string  | Chord quality token, e.g. `"maj"`, `"min"`, `"7"`, `"maj7"`, `"min7"`, `"dim"`, `"aug"`, `"sus4"`, `"6"`, `"9"`. |
+| `quality`  | string  | Chord quality token — one of the closed set below. |
 | `bass`     | string  | Optional slash-chord bass note, e.g. `"E"` for `C/E`. `null` if none. |
 | `text`     | string  | Optional display override (what to print, e.g. `"Cmaj7"`). If absent, renderers derive it from `root`+`quality`+`bass`. |
+
+The canonical `quality` tokens (enforced by the JSON Schema) are:
+
+`maj`, `min`, `dim`, `aug`, `sus2`, `sus4`, `6`, `m6`, `7`, `maj7`, `min7`, `m7b5`, `dim7`, `9`, `maj9`, `min9`
+
+Reference helpers may additionally *read* the spelling aliases `major` → `maj`,
+`minor`/`m` → `min`, `m7` → `min7` for leniency with hand-authored files, but
+producers must emit only canonical tokens; the aliases are not schema-valid.
 
 ---
 

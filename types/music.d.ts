@@ -71,13 +71,36 @@ export interface Tempo {
   beatUnit?: NoteType;
 }
 
+/**
+ * Canonical chord quality tokens (SPEC §3.4). This is the closed set enforced
+ * by the JSON Schema; helpers may leniently read the aliases
+ * `major`/`minor`/`m`/`m7` but producers must emit only these.
+ */
+export type ChordQuality =
+  | "maj"
+  | "min"
+  | "dim"
+  | "aug"
+  | "sus2"
+  | "sus4"
+  | "6"
+  | "m6"
+  | "7"
+  | "maj7"
+  | "min7"
+  | "m7b5"
+  | "dim7"
+  | "9"
+  | "maj9"
+  | "min9";
+
 export interface ChordSymbol {
   /** Tick offset from the start of the measure (0 = downbeat). */
   position: number;
   /** Root pitch class, e.g. `"C"`, `"F#"`, `"Bb"`. */
   root: PitchClass;
-  /** Quality token, e.g. `"maj"`, `"min"`, `"7"`, `"maj7"`, `"dim"`, `"sus4"`. */
-  quality: string;
+  /** Quality token — one of the canonical set (SPEC §3.4). */
+  quality: ChordQuality;
   /** Slash-chord bass note, e.g. `"E"` for `C/E`. `null`/absent if none. */
   bass?: PitchClass | null;
   /** Display override (what to print). Derived from root+quality+bass if absent. */
