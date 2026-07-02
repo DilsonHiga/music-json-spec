@@ -1,6 +1,6 @@
 {
   "name": "music-json",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Reference types, JSON Schema, and runtime parser/validator for the .music.json format",
   "type": "module",
   "exports": {

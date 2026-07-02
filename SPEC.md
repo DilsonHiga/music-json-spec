@@ -1,6 +1,6 @@
 # `.music.json` Format Specification
 
-**Version:** 0.1.0
+**Version:** 0.2.0
 **Status:** Draft
 **File extension:** `.music.json`
 **Media type (proposed):** `application/vnd.music+json`
@@ -17,8 +17,9 @@ notated music sheet. It is designed to be:
 This v0.1 scope covers: **core notation** (notes, rests, durations, time/key
 signatures, tempo, measures), **multiple staves and voices** (e.g. a piano
 grand staff with both hands), and **chord symbols & lyrics** (lead-sheet
-style). Expression marks (dynamics, articulations, slurs, pedal, fingering)
-are intentionally **out of scope** for v0.1 — see [Non-goals](#non-goals).
+style), and **fingering** (per-pitch, added in v0.2). Other expression marks
+(dynamics, articulations, slurs, pedal) are intentionally **out of scope** —
+see [Non-goals](#non-goals).
 
 ---
 
@@ -219,6 +220,7 @@ voice are consecutive.
   "type": "quarter",     // optional display hint
   "dots": 0,              // optional
   "tie": null,            // optional: "start" | "stop" | "continue"
+  "fingers": [1],         // optional fingering, aligned with pitches
   "lyrics": [ ... ]       // optional (§5.3)
 }
 ```
@@ -230,6 +232,7 @@ voice are consecutive.
 | `type`     | string  | no       | Visual note-value hint (§5.2). Renderers may derive it from `duration`+`divisions` if absent. |
 | `dots`     | integer | no       | Number of augmentation dots (display hint). Default `0`. |
 | `tie`      | string  | no       | Ties this note into an adjacent note of the same pitch: `"start"`, `"stop"`, or `"continue"`. `null`/absent = no tie. Ties are **structural** (needed to span barlines), not expressive. |
+| `fingers`  | array   | no       | Fingering, aligned index-for-index with `pitches`: integers `1` (thumb) … `5` (pinky), or `null` for an unfingered pitch. When present its length **must equal** `pitches.length` (validated). Display hint. |
 | `lyrics`   | array   | no       | Lyric syllables attached to the event (§5.3). |
 
 ### 5.1 Pitch strings
@@ -340,11 +343,11 @@ cross-field and checked by the validator tool, not by JSON Schema alone.
 
 ---
 
-## 8. Non-goals (v0.1)
+## 8. Non-goals
 
 Deliberately excluded for now; planned for later versions:
 
-- Expression: dynamics, hairpins, articulations, slurs, pedal, fingering.
+- Expression: dynamics, hairpins, articulations, slurs, pedal.
 - Repeats, voltas, codas, segnos, and other navigation.
 - Grace notes, ornaments, tremolos.
 - Tuplet grouping metadata (tuplets are still *representable* via tick
@@ -360,3 +363,9 @@ The spec uses semantic versioning. Within `0.x`, minor versions may introduce
 breaking changes; files declare the `version` they target so tools can adapt or
 refuse. The reader app SHOULD accept any file whose major version it supports
 and warn on unknown fields rather than failing.
+
+### Changelog
+
+- **0.2.0** — add optional per-pitch `fingers` to events (§5); close the
+  chord `quality` token set (§3.4).
+- **0.1.0** — initial draft.

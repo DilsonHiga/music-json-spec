@@ -82,6 +82,14 @@ function crossFieldChecks(doc: Score): { errors: Issue[]; warnings: Issue[] } {
               message: `duration sum ${total} != expected ${expected} (${time.beats}/${time.beatType})`,
             });
           }
+          voice.events.forEach((ev, ei) => {
+            if (ev.fingers && ev.fingers.length !== ev.pitches.length) {
+              errors.push({
+                path: `${id} m${i + 1} voice ${voice.id} event ${ei}`,
+                message: `fingers has ${ev.fingers.length} entries but pitches has ${ev.pitches.length}`,
+              });
+            }
+          });
         }
       });
     }

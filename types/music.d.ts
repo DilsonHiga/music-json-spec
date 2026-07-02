@@ -1,6 +1,6 @@
 /**
  * TypeScript definitions for the `.music.json` format.
- * Spec version: 0.1.0
+ * Spec version: 0.2.0
  *
  * Mirrors SPEC.md and schema/music.schema.json. The root type is {@link Score}.
  */
@@ -159,6 +159,12 @@ export interface Event {
    * (needed to span barlines), not expressive. `null`/absent = no tie.
    */
   tie?: TieType | null;
+  /**
+   * Fingering, aligned index-for-index with `pitches` (1 = thumb … 5 = pinky;
+   * `null` = unspecified for that pitch). Display hint; when present its
+   * length must equal `pitches.length`.
+   */
+  fingers?: (number | null)[];
   /** Lyric syllables attached to this event (multiple = multiple verses). */
   lyrics?: Lyric[];
 }

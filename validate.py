@@ -75,6 +75,14 @@ def cross_field_checks(doc: dict) -> tuple[list[str], list[str]]:
                             f"duration sum {total} != expected {int(expected)} "
                             f"({beats}/{beat_type})"
                         )
+                    for ei, ev in enumerate(voice.get("events", [])):
+                        fingers = ev.get("fingers")
+                        if fingers is not None and len(fingers) != len(ev.get("pitches", [])):
+                            errors.append(
+                                f"{pid}/{sid} m{i + 1} voice {voice.get('id', '?')} "
+                                f"event {ei}: fingers has {len(fingers)} entries but "
+                                f"pitches has {len(ev.get('pitches', []))}"
+                            )
     return errors, warnings
 
 

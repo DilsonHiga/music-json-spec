@@ -83,6 +83,39 @@ assert.equal(canonicalQuality("maj7"), "maj7");
 assert.equal(canonicalQuality("nonsense"), null);
 console.log("✓ chord quality set consistent");
 
+// 6. Fingering: aligned `fingers` accepted; mismatched length rejected.
+const fingered = (fingers) =>
+  parseScore(
+    JSON.stringify({
+      format: "music.json",
+      version: "0.2.0",
+      divisions: 480,
+      measures: [{ time: { beats: 4, beatType: 4 } }],
+      parts: [
+        {
+          id: "p",
+          staves: [
+            {
+              id: "s",
+              measures: [
+                {
+                  voices: [
+                    { id: "v", events: [{ pitches: ["C4", "E4"], duration: 1920, fingers }] },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    }),
+  );
+assert.equal(fingered([1, 3]).ok, true, "aligned fingers should validate");
+assert.equal(fingered([null, 3]).ok, true, "null entries are allowed");
+assert.equal(fingered([1]).ok, false, "mismatched fingers length should fail");
+assert.equal(fingered([0, 3]).ok, false, "finger 0 is out of range");
+console.log("✓ fingering validation");
+
 if (failures) {
   console.error(`\n${failures} example(s) failed validation`);
   process.exit(1);
